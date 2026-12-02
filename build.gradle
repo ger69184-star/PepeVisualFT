@@ -67,3 +67,11 @@ java {
 jar {
     from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
 }
+
+// Pure logic checks need neither a game window nor a test-framework dependency.
+tasks.register('regressionCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ru.visual.client.RegressionChecks'
+}
+tasks.named('check') { dependsOn 'regressionCheck' }

@@ -1,0 +1,25 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "ru.visual.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "TitleScreenMixin",
+    "JoinMultiplayerScreenMixin",
+    "ParticleEngineMixin",
+    "ScreenEffectRendererMixin",
+    "GameRendererMixin",
+    "ItemInHandRendererMixin",
+    "LevelRendererMixin",
+    "LightTextureMixin",
+    "MouseHandlerMixin",
+    "FogRendererMixin",
+    "ClientLevelDataMixin",
+    "ClientPacketListenerMixin",
+    "ChatComponentMixin",
+    "LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
