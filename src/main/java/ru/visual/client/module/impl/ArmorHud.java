@@ -65,14 +65,16 @@ public class ArmorHud extends HudModule implements Config.DefaultOn {
         String common = null;
         boolean same = true;
         boolean anyDamageable = false;
+        boolean allFull = true;
         for (ItemStack st : items) {
             if (!st.isDamageableItem() || st.getMaxDamage() <= 0) continue;
             anyDamageable = true;
+            if (st.getDamageValue() > 0) allFull = false;
             String l = label(st);
             if (common == null) common = l;
             else if (!common.equals(l)) same = false;
         }
-        boolean collapse = showNums && anyDamageable && same && (numbers.is("Проценты") || n == 1);
+        boolean collapse = showNums && anyDamageable && same && ((allFull && numbers.is("Проценты")) || n == 1);
 
         int textH = showNums && !collapse ? 9 : 0;
         int sideW = collapse ? Draw.width(common) + 6 : 0;

@@ -38,7 +38,7 @@ public class ProjectileWarning extends Module {
         if (mc.player == null || mc.level == null) return;
         Entity found = null;
         double best = radius.get() * radius.get();
-        for (Entity e : mc.level.entitiesForRendering()) {
+        for (Entity e : mc.level.getEntitiesOfClass(Projectile.class, mc.player.getBoundingBox().inflate(radius.get()))) {
             if (!(e instanceof Projectile pr) || e.isRemoved() || e.isInvisible() || pr.getOwner() == mc.player) continue;
             var velocity = e.getDeltaMovement();
             if (velocity.lengthSqr() < 0.01 || velocity.dot(mc.player.getBoundingBox().getCenter().subtract(e.position())) <= 0) continue;

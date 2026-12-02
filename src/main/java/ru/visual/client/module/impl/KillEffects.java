@@ -82,7 +82,7 @@ public class KillEffects extends Module {
                 drones.remove(i);
             } else {
                 Vec3 p = d.pos(now);
-                // корпус: плотный кластер темных частиц
+                // Небольшой дымовой шлейф; сама модель отрисовывается отдельно в onWorld.
                 for (int k = 0; k < 4; k++) {
                     mc.level.addParticle(ParticleTypes.SMOKE,
                             p.x + (random.nextDouble() - 0.5) * 0.6,
@@ -90,7 +90,7 @@ public class KillEffects extends Module {
                             p.z + (random.nextDouble() - 0.5) * 0.6,
                             0, -0.02, 0);
                 }
-                // красное «сердце» дрона (опасный)
+                // Сопло двигателя.
                 mc.level.addParticle(ParticleTypes.FLAME, p.x, p.y, p.z, 0, -0.02, 0);
                 // шлейф дыма выше по траектории
                 mc.level.addParticle(ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.6, p.z, 0, -0.05, 0);
@@ -129,7 +129,8 @@ public class KillEffects extends Module {
             case "Дрон" -> {
                 // запуск дрона: старт сверху с лёгким смещением, полёт к цели
                 Vec3 towardCamera = mc.gameRenderer.getMainCamera().position().subtract(p).multiply(1, 0, 1).normalize();
-                Vec3 from = p.add(towardCamera.scale(4)).add(0, h + 5, 0);
+                double approach = Math.min(2.5, mc.gameRenderer.getMainCamera().position().distanceTo(p) * 0.25);
+                Vec3 from = p.add(towardCamera.scale(approach)).add(0, 3.8, 0);
                 if (drones.size() >= 6) drones.remove(0);
                 drones.add(new Drone(from, p));
                 if (sound.get()) {

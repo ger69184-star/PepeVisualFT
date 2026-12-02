@@ -103,7 +103,8 @@ public class GraphicsTweak<T> extends Module {
                 return;
             }
             T want = target.get();
-            if (ceiling && original instanceof Integer old && want instanceof Integer cap && old < cap) want = original;
+            if (ceiling && original instanceof Number old && want instanceof Number cap
+                    && old.doubleValue() < cap.doubleValue()) want = original;
             if (!opt.get().equals(want)) opt.set(want);
             applied = opt.get();
         } else if (active) {
@@ -146,14 +147,14 @@ public class GraphicsTweak<T> extends Module {
                 Options::biomeBlendRadius, () -> 0));
 
         NumSetting scale = new NumSetting("Дальность", "1.0 - обычная дальность прорисовки мобов, 0.5 - вдвое меньше.", 0.75, 0.5, 1.0, 0.25);
-        GraphicsTweak<Double> dist = new GraphicsTweak<>("Entity Distance", "Мобы и предметы рисуются ближе - сильно помогает на фермах и спавне.", true, true,
-                Options::entityDistanceScaling, scale::get);
+        GraphicsTweak<Double> dist = new GraphicsTweak<Double>("Entity Distance", "Мобы и предметы рисуются ближе - сильно помогает на фермах и спавне.", true, true,
+                Options::entityDistanceScaling, scale::get).ceiling();
         dist.add(scale);
         out.add(dist);
 
         NumSetting fps = new NumSetting("Лимит FPS", "FPS, когда окно игры свёрнуто или не в фокусе.", 20, 10, 60, 10);
-        GraphicsTweak<Integer> bg = new GraphicsTweak<>("Background FPS", "Когда сворачиваешь игру, FPS ограничивается - не греет видеокарту и не шумит.", true, true,
-                Options::framerateLimit, fps::asInt);
+        GraphicsTweak<Integer> bg = new GraphicsTweak<Integer>("Background FPS", "Когда сворачиваешь игру, FPS ограничивается - не греет видеокарту и не шумит.", true, true,
+                Options::framerateLimit, fps::asInt).ceiling();
         bg.add(fps);
         bg.when(() -> !Minecraft.getInstance().isWindowActive());
         out.add(bg);

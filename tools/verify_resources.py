@@ -39,7 +39,7 @@ for path in (JAVA / "module/impl").glob("*.java"):
     if match:
         names.append(match[1])
 text = (JAVA / "module/impl/GraphicsTweak.java").read_text(encoding="utf-8")
-names.extend(re.findall(r'new GraphicsTweak(?:<Integer>|<>)\("([^"\n]+)"', text))
+names.extend(re.findall(r'new GraphicsTweak(?:<(?:Integer|Double)>|<>)\("([^"\n]+)"', text))
 assert len(names) == len(set(names)), "Duplicate module name"
 keys = {"key.pepevisual.bind." + re.sub("[^a-z0-9]", "", name.lower()) for name in names}
 assert len(keys) == len(names), "Module key collision"
