@@ -1343,5 +1343,8 @@
  "Фаза": "Phase",
  "Фаза суток и отсчёт до рассвета/заката.": "Day phase and time until sunrise or sunset.",
  "Цвет подсветки подсказанного сообщения.": "Chat message marker color.",
- "§a[PV] Копировано: ": "§a[PV] Copied: "
+ "§a[PV] Копировано: ": "§a[PV] Copied: ",
+ "Стиль короткой вспышки в точке удара.": "Style of the brief flash at the point of impact.",
+ "Искр за удар. Не более 48 одновременно.": "Sparks per attack. At most 48 at a time.",
+ "Короткая вспышка в точке собственного удара: 0,25 с, без метки и сопровождения цели.": "A brief flash at your attack contact point: 0.25 seconds, no target marking or tracking."
 }
