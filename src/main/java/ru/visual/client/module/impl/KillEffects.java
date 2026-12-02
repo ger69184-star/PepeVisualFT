@@ -32,7 +32,7 @@ public class KillEffects extends Module {
     private final ModeSetting effect = add(new ModeSetting("Эффект", "Что показать на месте убитого.",
             "Молния", "Молния", "Души", "Тотем", "Кровь", "Взрыв", "Дрон", "Нет"));
     private final BoolSetting playersOnly = add(new BoolSetting("Только игроки", "Эффект только за убийство игроков (не мобов).", true));
-    private final BoolSetting sound = add(new BoolSetting("Звук", "Звук при убийстве (у молнии - свой гром, у дрона - грохот).", true));
+    private final BoolSetting sound = add(new BoolSetting("Звук", "Локальный звук эффекта убийства. Выключение убирает и звук молнии.", true));
 
     private final Map<Entity, Long> recent = new HashMap<>();
     private final List<Drone> drones = new ArrayList<>();

@@ -93,8 +93,11 @@ public class CustomCrosshair extends Module {
                 g.pose().translate(cx, cy);
                 g.pose().rotate((float) Math.toRadians(45));
                 g.pose().translate(-cx, -cy);
-                plus(g, c0x, c0y, th, len, gp, col, true);
-                g.pose().popMatrix();
+                try {
+                    plus(g, c0x, c0y, th, len, gp, col, true);
+                } finally {
+                    g.pose().popMatrix();
+                }
                 if (centerDot.get()) dot(g, c0x, c0y, th, col);
             } else {
                 plus(g, c0x, c0y, th, len, gp, col, !st.equals("Т"));
@@ -111,8 +114,11 @@ public class CustomCrosshair extends Module {
                     g.pose().rotate((float) Math.toRadians(45));
                     g.pose().translate(-cx, -cy);
                     int hgap = gp + len + 3, hlen = Math.max(4, len / 2 + 2);
-                    plusArms(g, c0x, c0y, th, hlen, hgap, hc, true, false);
-                    g.pose().popMatrix();
+                    try {
+                        plusArms(g, c0x, c0y, th, hlen, hgap, hc, true, false);
+                    } finally {
+                        g.pose().popMatrix();
+                    }
                 }
             }
 

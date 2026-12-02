@@ -20,7 +20,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      - name: Verify resources
+        run: python3 tools/verify_resources.py
+
       - name: Build
+        id: build
         run: |
           chmod +x ./gradlew
           set -o pipefail
@@ -28,7 +32,7 @@ jobs:
 
       # Короткая выжимка ошибок в виде аннотаций (видно прямо на странице запуска).
       - name: Report build errors
-        if: failure()
+        if: failure() && steps.build.outcome == 'failure'
         run: |
           python3 - <<'PY'
           import re
@@ -48,7 +52,7 @@ jobs:
 
       # Выкладываем лог сборки при сбое, чтобы можно было его забрать
       - name: Upload build log on failure
-        if: failure()
+        if: failure() && steps.build.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: build-log

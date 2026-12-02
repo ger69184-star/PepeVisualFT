@@ -75,3 +75,5 @@ tasks.register('regressionCheck', JavaExec) {
     mainClass = 'ru.visual.client.RegressionChecks'
 }
 tasks.named('check') { dependsOn 'regressionCheck' }
+// RegressionChecks has a main method, not JUnit methods; regressionCheck above is the test runner.
+tasks.named('test') { failOnNoDiscoveredTests = false }

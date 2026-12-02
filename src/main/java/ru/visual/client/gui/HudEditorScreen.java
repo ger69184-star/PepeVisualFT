@@ -130,6 +130,7 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (dragging != null) {
+            dragging.snapToGuides();
             dragging = null;
             ModuleManager.markDirty();
             return true;

@@ -160,7 +160,7 @@ public class ClickGuiScreen extends Screen {
         g.fillGradient(0, 0, this.width, this.height, (Math.min(255, (int) (0x70 * e * dimK)) << 24) | 0x0A0614,
                 (Math.min(255, (int) (0xA8 * e * dimK)) << 24) | 0x040208);
 
-        userScale = Theme.menuScale();
+        userScale = Math.min(Theme.menuScale(), Math.min(this.width / 320f, this.height / 210f));
         vw = Math.round(this.width / userScale);
         vh = Math.round(this.height / userScale);
         scale = (0.92f + 0.08f * e) * userScale;
@@ -339,14 +339,14 @@ public class ClickGuiScreen extends Screen {
 
         g.enableScissor(contentX1 - 2, contentY1, contentX2 + 2, contentY2);
         try {
-        for (int i = 0; i < mods.size(); i++) {
-            int y = contentY1 + cardY[i] - off;
-            if (y > contentY2 || y + cardH[i] < contentY1) continue;
-            drawCard(g, mods.get(i), cardX[i], y, cw, cardH[i], mx, my, accent);
-        }
-        if (mods.isEmpty()) {
-            Draw.textCentered(g, searching ? "Ничего не найдено" : "Пусто", (contentX1 + contentX2) / 2, (contentY1 + contentY2) / 2, C_DIM);
-        }
+            for (int i = 0; i < mods.size(); i++) {
+                int y = contentY1 + cardY[i] - off;
+                if (y > contentY2 || y + cardH[i] < contentY1) continue;
+                drawCard(g, mods.get(i), cardX[i], y, cw, cardH[i], mx, my, accent);
+            }
+            if (mods.isEmpty()) {
+                Draw.textCentered(g, searching ? "Ничего не найдено" : "Пусто", (contentX1 + contentX2) / 2, (contentY1 + contentY2) / 2, C_DIM);
+            }
         } finally {
             g.disableScissor();
         }
@@ -517,7 +517,8 @@ public class ClickGuiScreen extends Screen {
 
     /** 0 - всё включено, 1 - ровно "Баланс", 2 - всё выключено, -1 - своё сочетание. */
     private static int presetState(List<GraphicsTweak<?>> tweaks) {
-        boolean all = true, none = true, bal = true;
+        boolean particleBudget = ModuleManager.MODULES.stream().anyMatch(m -> m instanceof ru.visual.client.module.impl.ParticleBudget && m.isEnabled());
+        boolean all = particleBudget, none = !particleBudget, bal = !particleBudget;
         for (GraphicsTweak<?> t : tweaks) {
             if (t.isEnabled()) none = false;
             else all = false;
@@ -532,6 +533,7 @@ public class ClickGuiScreen extends Screen {
             if (t.isEnabled() != want) t.setEnabled(want);
             t.applyNow();
         }
+        for (Module m : ModuleManager.MODULES) if (m instanceof ru.visual.client.module.impl.ParticleBudget) m.setEnabled(preset == 0);
     }
 
     /** Выпадающий список поверх всего окна. */
@@ -644,133 +646,133 @@ public class ClickGuiScreen extends Screen {
         int cardBottom = y + h;
         g.enableScissor(x, y + HEAD - 1, x + w, cardBottom);
         try {
-        g.fill(x + 8, y + HEAD - 1, x + w - 8, y + HEAD, over(0x16));
-        int rx1 = x + 10, rx2 = x + w - 10;
-        int ry = y + HEAD + 2;
+            g.fill(x + 8, y + HEAD - 1, x + w - 8, y + HEAD, over(0x16));
+            int rx1 = x + 10, rx2 = x + w - 10;
+            int ry = y + HEAD + 2;
 
-        // клавиша
-        {
-            boolean hov = rowHover(mx, my, x, ry, w, ROW, cardBottom);
-            if (hov) Draw.round(g, x + 4, ry, x + w - 4, ry + ROW, 4, over(0x10));
-            String keyName = binding == m ? "..." : ModuleManager.bindName(m);
-            int pw = Draw.width(keyName) + 12;
-            Draw.text(g, "Клавиша", rx1, ry + 4, C_TEXT);
-            Draw.round(g, rx2 - pw, ry + 2, rx2, ry + ROW - 2, 4, binding == m ? Draw.withAlpha(accent, 0xB0) : C_FIELD);
-            Draw.textCentered(g, keyName, rx2 - pw / 2, ry + 4, binding == m ? 0xFFFFFFFF : pal.keyText());
-            if (rowVisible(ry, ROW, cardBottom)) {
-                hits.add(new Hit(x, ry, x + w, ry + ROW, () -> binding = m, () -> ModuleManager.setBind(m, -1), null));
+            // клавиша
+            {
+                boolean hov = rowHover(mx, my, x, ry, w, ROW, cardBottom);
+                if (hov) Draw.round(g, x + 4, ry, x + w - 4, ry + ROW, 4, over(0x10));
+                String keyName = binding == m ? "..." : ModuleManager.bindName(m);
+                int pw = Draw.width(keyName) + 12;
+                Draw.text(g, "Клавиша", rx1, ry + 4, C_TEXT);
+                Draw.round(g, rx2 - pw, ry + 2, rx2, ry + ROW - 2, 4, binding == m ? Draw.withAlpha(accent, 0xB0) : C_FIELD);
+                Draw.textCentered(g, keyName, rx2 - pw / 2, ry + 4, binding == m ? 0xFFFFFFFF : pal.keyText());
+                if (rowVisible(ry, ROW, cardBottom)) {
+                    hits.add(new Hit(x, ry, x + w, ry + ROW, () -> binding = m, () -> ModuleManager.setBind(m, -1), null));
+                }
+                if (hov) tooltip = "Клавиша быстрого включения. ЛКМ - назначить (затем нажми клавишу, Esc - отмена), ПКМ или Delete - сбросить.";
+                ry += ROW;
             }
-            if (hov) tooltip = "Клавиша быстрого включения. ЛКМ - назначить (затем нажми клавишу, Esc - отмена), ПКМ или Delete - сбросить.";
-            ry += ROW;
-        }
 
-        for (Setting<?> s : m.settings) {
-            if (!s.shown()) continue;
-            int rh = rowHeight(s);
-            boolean hov = rowHover(mx, my, x, ry, w, rh, cardBottom);
-            boolean vis = rowVisible(ry, rh, cardBottom);
-            if (hov) Draw.round(g, x + 4, ry, x + w - 4, ry + rh, 4, over(0x10));
-            float[] sa = setAnim.computeIfAbsent(s, k -> new float[]{k instanceof BoolSetting b && b.get() ? 1 : 0});
+            for (Setting<?> s : m.settings) {
+                if (!s.shown()) continue;
+                int rh = rowHeight(s);
+                boolean hov = rowHover(mx, my, x, ry, w, rh, cardBottom);
+                boolean vis = rowVisible(ry, rh, cardBottom);
+                if (hov) Draw.round(g, x + 4, ry, x + w - 4, ry + rh, 4, over(0x10));
+                float[] sa = setAnim.computeIfAbsent(s, k -> new float[]{k instanceof BoolSetting b && b.get() ? 1 : 0});
 
-            if (s instanceof BoolSetting b) {
-                sa[0] = approach(sa[0], b.get() ? 1 : 0, 16f);
-                Draw.text(g, Draw.trim(b.name, rx2 - rx1 - 24), rx1, ry + 4, Draw.mix(C_MUTED, C_TEXT, sa[0]));
-                int tx = rx2 - 16, tyy = ry + 4;
-                Draw.round(g, tx, tyy, tx + 16, tyy + 8, 4, Draw.mix(pal.switchOff(), accent | 0xFF000000, sa[0]));
-                Draw.circle(g, tx + 1 + Math.round(8 * sa[0]), tyy + 1, 6, 0xFFFFFFFF);
-                if (vis) hits.add(new Hit(x, ry, x + w, ry + rh, b::toggle, () -> b.set(b.def), null));
-            } else if (s instanceof NumSetting n) {
-                float f = (float) ((n.get() - n.min) / (n.max - n.min));
-                sa[0] = approach(sa[0], f, 20f);
-                String val = n.display();
-                Draw.text(g, Draw.trim(n.name, rx2 - rx1 - Draw.width(val) - 8), rx1, ry + 3, C_TEXT);
-                Draw.textRight(g, val, rx2, ry + 3, Draw.mix(accent | 0xFF000000, pal.nameOn(), 0.45f));
-                int ty1 = ry + 15;
-                Draw.round(g, rx1, ty1, rx2, ty1 + 3, 1, C_FIELD);
-                int fx = rx1 + Math.round((rx2 - rx1) * sa[0]);
-                Draw.round(g, rx1, ty1, Math.max(rx1 + 2, fx), ty1 + 3, 1, accent | 0xFF000000);
-                if (hov) Draw.circle(g, fx - 5, ty1 - 3, 10, Draw.withAlpha(accent, 0x50));
-                Draw.circle(g, fx - 3, ty1 - 1, 6, pal.light() ? accent | 0xFF000000 : 0xFFFFFFFF);
-                if (vis) {
-                    final int a1 = rx1, a2 = rx2;
-                    Drag d = mouseX -> {
-                        double k = Mth.clamp((mouseX - a1) / (double) (a2 - a1), 0, 1);
-                        n.set(n.min + k * (n.max - n.min));
-                    };
-                    hits.add(new Hit(x, ry, x + w, ry + rh, null, n::reset, d));
-                }
-            } else if (s instanceof ModeSetting md) {
-                String val = md.get();
-                int pw = Math.min(Draw.width(val) + 12, (rx2 - rx1) / 2 + 20);
-                String shown = Draw.trim(val, pw - 10);
-                Draw.text(g, Draw.trim(md.name, rx2 - rx1 - pw - 6), rx1, ry + 4, C_TEXT);
-                boolean open = dropdown == md;
-                Draw.round(g, rx2 - pw - 8, ry + 2, rx2, ry + rh - 2, 4, Draw.withAlpha(accent, open ? 0x80 : hov ? 0x60 : 0x38));
-                Draw.textCentered(g, shown, rx2 - 8 - pw / 2, ry + 4, pal.nameOn());
-                // стрелка списка (рисуем сами - в шрифте может не быть символа)
-                int ax = rx2 - 8, ay = ry + rh / 2;
-                for (int k = 0; k < 3; k++) {
-                    int yy = open ? ay + 1 - k : ay - 1 + k;
-                    g.fill(ax - 2 + k, yy, ax + 3 - k, yy + 1, pal.keyText());
-                }
-                if (vis) {
-                    hits.add(new Hit(x, ry, x + w, ry + rh, () -> {
-                        dropdown = open ? null : md;
-                        dropdownSeen = true;
-                    }, () -> md.set(md.def), null));
-                    if (open) {
-                        dropdownSeen = true;
-                        ddRight = rx2;
-                        ddTop = ry + rh - 1;
-                        ddRowTop = ry + 1;
-                        ddMinW = pw + 8;
+                if (s instanceof BoolSetting b) {
+                    sa[0] = approach(sa[0], b.get() ? 1 : 0, 16f);
+                    Draw.text(g, Draw.trim(b.name, rx2 - rx1 - 24), rx1, ry + 4, Draw.mix(C_MUTED, C_TEXT, sa[0]));
+                    int tx = rx2 - 16, tyy = ry + 4;
+                    Draw.round(g, tx, tyy, tx + 16, tyy + 8, 4, Draw.mix(pal.switchOff(), accent | 0xFF000000, sa[0]));
+                    Draw.circle(g, tx + 1 + Math.round(8 * sa[0]), tyy + 1, 6, 0xFFFFFFFF);
+                    if (vis) hits.add(new Hit(x, ry, x + w, ry + rh, b::toggle, () -> b.set(b.def), null));
+                } else if (s instanceof NumSetting n) {
+                    float f = (float) ((n.get() - n.min) / (n.max - n.min));
+                    sa[0] = approach(sa[0], f, 20f);
+                    String val = n.display();
+                    Draw.text(g, Draw.trim(n.name, rx2 - rx1 - Draw.width(val) - 8), rx1, ry + 3, C_TEXT);
+                    Draw.textRight(g, val, rx2, ry + 3, Draw.mix(accent | 0xFF000000, pal.nameOn(), 0.45f));
+                    int ty1 = ry + 15;
+                    Draw.round(g, rx1, ty1, rx2, ty1 + 3, 1, C_FIELD);
+                    int fx = rx1 + Math.round((rx2 - rx1) * sa[0]);
+                    Draw.round(g, rx1, ty1, Math.max(rx1 + 2, fx), ty1 + 3, 1, accent | 0xFF000000);
+                    if (hov) Draw.circle(g, fx - 5, ty1 - 3, 10, Draw.withAlpha(accent, 0x50));
+                    Draw.circle(g, fx - 3, ty1 - 1, 6, pal.light() ? accent | 0xFF000000 : 0xFFFFFFFF);
+                    if (vis) {
+                        final int a1 = rx1, a2 = rx2;
+                        Drag d = mouseX -> {
+                            double k = Mth.clamp((mouseX - a1) / (double) (a2 - a1), 0, 1);
+                            n.set(n.min + k * (n.max - n.min));
+                        };
+                        hits.add(new Hit(x, ry, x + w, ry + rh, null, n::reset, d));
+                    }
+                } else if (s instanceof ModeSetting md) {
+                    String val = md.get();
+                    int pw = Math.min(Draw.width(val) + 12, (rx2 - rx1) / 2 + 20);
+                    String shown = Draw.trim(val, pw - 10);
+                    Draw.text(g, Draw.trim(md.name, rx2 - rx1 - pw - 6), rx1, ry + 4, C_TEXT);
+                    boolean open = dropdown == md;
+                    Draw.round(g, rx2 - pw - 8, ry + 2, rx2, ry + rh - 2, 4, Draw.withAlpha(accent, open ? 0x80 : hov ? 0x60 : 0x38));
+                    Draw.textCentered(g, shown, rx2 - 8 - pw / 2, ry + 4, pal.nameOn());
+                    // стрелка списка (рисуем сами - в шрифте может не быть символа)
+                    int ax = rx2 - 8, ay = ry + rh / 2;
+                    for (int k = 0; k < 3; k++) {
+                        int yy = open ? ay + 1 - k : ay - 1 + k;
+                        g.fill(ax - 2 + k, yy, ax + 3 - k, yy + 1, pal.keyText());
+                    }
+                    if (vis) {
+                        hits.add(new Hit(x, ry, x + w, ry + rh, () -> {
+                            dropdown = open ? null : md;
+                            dropdownSeen = true;
+                        }, () -> md.set(md.def), null));
+                        if (open) {
+                            dropdownSeen = true;
+                            ddRight = rx2;
+                            ddTop = ry + rh - 1;
+                            ddRowTop = ry + 1;
+                            ddMinW = pw + 8;
+                        }
+                    }
+                } else if (s instanceof ColorSetting c) {
+                    Draw.text(g, Draw.trim(c.name, rx2 - rx1 - 16), rx1, ry + 3, C_TEXT);
+                    Draw.circle(g, rx2 - 9, ry + 2, 9, c.argb() | 0xFF000000);
+                    int sy1 = ry + 15, sy2 = ry + 19;
+                    int segs = 32;
+                    for (int k = 0; k < segs; k++) {
+                        int xa = rx1 + (rx2 - rx1) * k / segs, xb = rx1 + (rx2 - rx1) * (k + 1) / segs;
+                        float ff = k / (float) segs;
+                        int col;
+                        if (c.rainbow) col = Draw.rainbow(0.3, ff);
+                        else if (k == 0) col = 0xFFFFFFFF;
+                        else col = 0xFF000000 | Mth.hsvToRgb((ff - 0.04f) / 0.96f, 0.8f, 1f);
+                        g.fill(xa, sy1, xb, sy2, col);
+                    }
+                    if (!c.rainbow) {
+                        double pos = c.sat < 0.05 ? 0.0 : 0.04 + c.hue * 0.96;
+                        int mxp = rx1 + (int) ((rx2 - rx1) * pos);
+                        Draw.circle(g, mxp - 3, sy1 - 1, 6, 0xFFFFFFFF);
+                    }
+                    if (vis) {
+                        final int a1 = rx1, a2 = rx2;
+                        Drag d = mouseX -> {
+                            double k = Mth.clamp((mouseX - a1) / (double) (a2 - a1), 0, 1);
+                            c.rainbow = false;
+                            if (k < 0.04) {
+                                c.sat = 0f;
+                                c.bri = 1f;
+                            } else {
+                                c.sat = 0.8f;
+                                c.bri = 1f;
+                                c.hue = (float) ((k - 0.04) / 0.96);
+                            }
+                        };
+                        hits.add(new Hit(x, ry, x + w, ry + rh, null, () -> c.rainbow = !c.rainbow, d));
                     }
                 }
-            } else if (s instanceof ColorSetting c) {
-                Draw.text(g, Draw.trim(c.name, rx2 - rx1 - 16), rx1, ry + 3, C_TEXT);
-                Draw.circle(g, rx2 - 9, ry + 2, 9, c.argb() | 0xFF000000);
-                int sy1 = ry + 15, sy2 = ry + 19;
-                int segs = 32;
-                for (int k = 0; k < segs; k++) {
-                    int xa = rx1 + (rx2 - rx1) * k / segs, xb = rx1 + (rx2 - rx1) * (k + 1) / segs;
-                    float ff = k / (float) segs;
-                    int col;
-                    if (c.rainbow) col = Draw.rainbow(0.3, ff);
-                    else if (k == 0) col = 0xFFFFFFFF;
-                    else col = 0xFF000000 | Mth.hsvToRgb((ff - 0.04f) / 0.96f, 0.8f, 1f);
-                    g.fill(xa, sy1, xb, sy2, col);
+                if (hov) {
+                    String extra = s instanceof ModeSetting ? "\n" + Lang.t("ЛКМ - выбрать из списка, ПКМ - по умолчанию") + " (" + Lang.t(String.valueOf(s.def)) + ")"
+                            : s instanceof ColorSetting ? "\n" + Lang.t("Тяни мышью по полосе, ПКМ - радуга")
+                            : s instanceof NumSetting n2 ? "\n" + Lang.t("Зажми и тяни, ПКМ - по умолчанию") + " (" + defText(n2) + ")"
+                            : s instanceof BoolSetting b2 ? "\n" + Lang.t("ПКМ - по умолчанию") + " (" + Lang.t(b2.def ? "вкл" : "выкл") + ")" : "";
+                    tooltip = Lang.t(s.description) + extra;
                 }
-                if (!c.rainbow) {
-                    double pos = c.sat < 0.05 ? 0.0 : 0.04 + c.hue * 0.96;
-                    int mxp = rx1 + (int) ((rx2 - rx1) * pos);
-                    Draw.circle(g, mxp - 3, sy1 - 1, 6, 0xFFFFFFFF);
-                }
-                if (vis) {
-                    final int a1 = rx1, a2 = rx2;
-                    Drag d = mouseX -> {
-                        double k = Mth.clamp((mouseX - a1) / (double) (a2 - a1), 0, 1);
-                        c.rainbow = false;
-                        if (k < 0.04) {
-                            c.sat = 0f;
-                            c.bri = 1f;
-                        } else {
-                            c.sat = 0.8f;
-                            c.bri = 1f;
-                            c.hue = (float) ((k - 0.04) / 0.96);
-                        }
-                    };
-                    hits.add(new Hit(x, ry, x + w, ry + rh, null, () -> c.rainbow = !c.rainbow, d));
-                }
+                ry += rh;
             }
-            if (hov) {
-                String extra = s instanceof ModeSetting ? "\n" + Lang.t("ЛКМ - выбрать из списка, ПКМ - по умолчанию") + " (" + Lang.t(String.valueOf(s.def)) + ")"
-                        : s instanceof ColorSetting ? "\n" + Lang.t("Тяни мышью по полосе, ПКМ - радуга")
-                        : s instanceof NumSetting n2 ? "\n" + Lang.t("Зажми и тяни, ПКМ - по умолчанию") + " (" + defText(n2) + ")"
-                        : s instanceof BoolSetting b2 ? "\n" + Lang.t("ПКМ - по умолчанию") + " (" + Lang.t(b2.def ? "вкл" : "выкл") + ")" : "";
-                tooltip = Lang.t(s.description) + extra;
-            }
-            ry += rh;
-        }
         } finally {
             g.disableScissor();
         }

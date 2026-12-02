@@ -1,7 +1,7 @@
 # Памятка для ИИ-агентов и разработчиков (PepeVisual)
 
 Прочитай этот файл целиком перед работой. Здесь - что уже сделано, как устроен проект и чего хочет владелец.
-История изменений по шагам - в `README.md` (разделы «Обновление N»), полный список функций и настроек - в `FEATURES.md`.
+Инструкции по установке — в `README.md`, функции и настройки — в `FEATURES.md`, ручные проверки — в `TESTING.md`. Историю обновлений в README не добавлять.
 
 ## Проект
 - Визуальный клиент (мод) **Fabric для Minecraft 1.21.11**, ориентирован на сервер **FunTime** (анархия).
@@ -9,11 +9,11 @@
 - Пакет: `src/main/java/ru/visual/client/`
   - `VisualClient.java` - точка входа: клавиши, события Fabric, подписки.
   - `module/` - `Module`, `HudModule`, `ModuleManager` (список модулей, тик/HUD/3D, обработка ошибок), `Config`.
-  - `module/impl/` - все функции (~49 модулей + 13 кнопок Optimization в `GraphicsTweak`).
+  - `module/impl/` - все функции (68 карточек, включая 15 GraphicsTweak и Particle Budget).
   - `setting/` - Bool/Num/Mode/Color настройки.
   - `gui/ClickGuiScreen.java` - меню (Right Shift), `gui/HudEditorScreen.java` - редактор HUD.
   - `util/` - `Draw` (2D), `R3D` (3D), `Projection`, `Lang` (перевод), `Cps`, `PlayerUtil` (пинги).
-  - `mixin/` - 18 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
+  - `mixin/` - 14 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
 - Разделы меню: Visual, HUD, NoRender, Movement, Utility, Optimization, Menu.
 
 ## Сборка и проверка
@@ -46,7 +46,7 @@
 - Предупреждения о взрывах - время в секундах, не проценты.
 - Оптимизация - отдельные кнопки вкл/выкл в меню (без правки файлов).
 - ArmorHUD - не на хотбаре; «100%» одним числом, пока всё целое; по отдельности - когда что-то повреждено.
-- ESP и HUD - приятные глазу, есть полезные 3D-визуалы. Есть просмотр хотбара цели / игрока под прицелом.
+- HUD показывает только собственные данные. Никакого чужого хотбара/эффектов, HealthBars, ESP и Tracers. JumpCircles и траектории — только собственные; рендер косметики с проверкой глубины.
 - AutoSprint сделан миксином в `LocalPlayer.aiStep` - не возвращать старый вариант через `keySprint.setDown`.
 - **Compliance с FunTime.** Убраны все функции, запрещённые на FunTime, и их аналоги: авто-кликеры/помощники
   (AutoBrew, AutoFarm, ChestSorter, AutoTool, AutoEat, AutoTotem, AutoArmor), BuildHelper (аккуратная установка блоков /
@@ -54,9 +54,12 @@
   AutoRespawn, AntiAFK, InventoryMove, Compass (Advanced Compass), Glow, ItemESP, StorageESP, ShulkerPreview (X-Ray/TrueSight-аналоги).
   Добавлять функцию - только если она точно не попадает под запретный список FunTime.
 
-## Что сделано (кратко)
-- Исправления всех функций, много новых функций по образцу FlyVisual, оффлайн-аккаунты.
-- Обновления 4-8: удобство меню, редактор HUD, вкладка Menu, английский язык.
-- Обновление 11: аудит стабильности - `onWorldChange`, безопасные конфиги, лимиты коллекций, защита рендер-стека.
-- **Удалено по требованию владельца:** весь функционал, запрещённый на FunTime, и его аналоги (см. «Compliance с FunTime» выше).
-- Подробности - `README.md`, список всех настроек - `FEATURES.md`. При новых функциях обновлять оба файла.
+## Текущее состояние
+- Версия 1.1.0. 68 карточек: Visual 18, HUD 25, NoRender 1, Movement 1, Utility 5, Optimization 16, Menu 2.
+- Удалены DamageIndicators, AimAlert, TargetHighlight, BrewReady, LogoutSpots, TotemPops и неиспользуемые accessor/glow-миксины. Не возвращать их под другим названием.
+- БПЛА в KillEffects — процедурная низкополигональная модель (`util/DroneModel`), не сущность сервера.
+- `util/HudLayout` размещает только автоматические панели. Ручные позиции не резервируются и не двигают инвентарь.
+- Particle Budget ограничивает только обычные массовые эффекты частиц на основном потоке. Нельзя менять/задерживать/переупорядочивать пакеты движения, боя, инвентаря, чата или keep-alive. TCP_NODELAY уже включён Minecraft; не обещать «ускорение интернета».
+- ConnectionHUD — пинг/колебания/сглаженные счётчики пакетов. PerformanceHUD — время кадра/P95; не называть P95 показателем 1% low.
+- `./gradlew build` запускает `regressionCheck` (чистая Java без JUnit). `python3 tools/verify_resources.py` проверяет ресурсы и привязки.
+- При изменениях функций актуализировать README/FEATURES/TESTING. Компиляция не заменяет проверку игры.

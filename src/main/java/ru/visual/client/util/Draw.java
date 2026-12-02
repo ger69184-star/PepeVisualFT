@@ -125,8 +125,10 @@ public final class Draw {
 
     /** Обрезает строку с многоточием под ширину. */
     public static String trim(String s, int maxWidth) {
+        if (s == null || maxWidth <= 0) return "";
         s = Lang.t(s);
         if (width(s) <= maxWidth) return s;
+        if (width("…") > maxWidth) return "";
         while (s.length() > 1 && width(s + "…") > maxWidth) s = s.substring(0, s.length() - 1);
         return s + "…";
     }

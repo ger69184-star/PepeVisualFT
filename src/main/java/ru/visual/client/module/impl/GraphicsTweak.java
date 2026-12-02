@@ -107,7 +107,7 @@ public class GraphicsTweak<T> extends Module {
             if (!opt.get().equals(want)) opt.set(want);
             applied = opt.get();
         } else if (active) {
-            if (original != null) opt.set(original);
+            if (original != null && java.util.Objects.equals(opt.get(), applied)) opt.set(original);
             active = false;
             applied = null;
         }

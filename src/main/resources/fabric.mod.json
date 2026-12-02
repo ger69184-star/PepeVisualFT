@@ -3,14 +3,20 @@
   "id": "pepevisual",
   "version": "${version}",
   "name": "Pepe Visual",
-  "description": "Визуальный клиент: ESP, траектории, Target HUD, NoRender, оффлайн-аккаунты, оптимизация.",
-  "authors": ["Pepe Visual"],
+  "description": "Клиентский визуальный мод: свой HUD, косметические эффекты, оффлайн-аккаунты и оптимизация. Без ESP и автоматизации PvP.",
+  "authors": [
+    "Pepe Visual"
+  ],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["ru.visual.client.VisualClient"]
+    "client": [
+      "ru.visual.client.VisualClient"
+    ]
   },
-  "mixins": ["pepevisual.mixins.json"],
+  "mixins": [
+    "pepevisual.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.4",
     "fabric-api": "*",

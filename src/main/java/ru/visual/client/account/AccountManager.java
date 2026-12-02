@@ -79,6 +79,7 @@ public final class AccountManager {
     public static boolean login(String name) {
         if (!isValid(name)) return false;
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null || mc.getConnection() != null) return false; // Never replace identity in a live session.
         UUID uuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
         try {
             User user = createUser(name, uuid);

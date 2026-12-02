@@ -61,7 +61,7 @@ public class AccountScreen extends Screen {
                 status = Lang.t("Теперь ты: ") + n;
                 this.rebuildWidgets();
             } else {
-                status = Lang.t("Неверный ник");
+                status = Lang.t("Сначала выйди из мира или проверь ник");
             }
         }).bounds(cx - 2, 64, 102, 20).build();
         useNow.setTooltip(Tooltip.create(Component.literal(Lang.t("Сразу сменить ник на введённый (и сохранить в список)."))));

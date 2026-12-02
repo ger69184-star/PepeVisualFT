@@ -18,7 +18,7 @@ import java.util.Locale;
 public class CoordCopy extends Module {
     private static CoordCopy instance;
 
-    private final BoolSetting exact = add(new BoolSetting("Точные координаты", "Копирвать координаты с двумя знаками после запятой (иначе - целые, как в F3).", false));
+    private final BoolSetting exact = add(new BoolSetting("Точные координаты", "Копировать координаты с двумя знаками после запятой (иначе - целые, как в F3).", false));
     private final BoolSetting feedback = add(new BoolSetting("Сообщение в чат", "Показывать над хотбаром скопированные координаты.", true));
 
     public CoordCopy() {

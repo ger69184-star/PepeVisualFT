@@ -7,8 +7,8 @@ import ru.visual.client.setting.NumSetting;
  * (ползунками в меню или мышью в редакторе HUD).
  */
 public abstract class HudModule extends Module {
-    protected final NumSetting offX = add(new NumSetting("Смещение X", "Сдвиг элемента по горизонтали в пикселях (минус - влево). Удобнее двигать мышью в редакторе HUD.", 0, -1000, 1000, 1));
-    protected final NumSetting offY = add(new NumSetting("Смещение Y", "Сдвиг элемента по вертикали в пикселях (минус - вверх). Удобнее двигать мышью в редакторе HUD.", 0, -1000, 1000, 1));
+    protected final NumSetting offX = add(new NumSetting("Смещение X", "Сдвиг элемента по горизонтали в пикселях (минус - влево). Удобнее двигать мышью в редакторе HUD.", 0, -10000, 10000, 1));
+    protected final NumSetting offY = add(new NumSetting("Смещение Y", "Сдвиг элемента по вертикали в пикселях (минус - вверх). Удобнее двигать мышью в редакторе HUD.", 0, -10000, 10000, 1));
 
     /** Прямоугольник, который элемент занял в последнем кадре (для редактора HUD). */
     private int bx1, by1, bx2, by2;
@@ -17,7 +17,7 @@ public abstract class HudModule extends Module {
     /**
      * Автораскладка: несдвинутые элементы у левого/правого края встают друг под другом и не налезают
      * (раньше InventoryHud, Keystrokes и SessionStats рисовались один поверх другого, а длинный ModuleList закрывал ItemCounter).
-     * [1] - левая колонка, [2] - правая: нижний край последнего элемента в этом кадре.
+     * Общий упаковщик учитывает реальные прямоугольники и свободное место над хотбаром.
      */
     private static final ru.visual.client.util.HudLayout LAYOUT = new ru.visual.client.util.HudLayout();
     private int flowCol;
@@ -122,6 +122,20 @@ public abstract class HudModule extends Module {
         layoutX = flowShift = 0;
         offX.set(offX.get() + dx);
         offY.set(offY.get() + dy);
+    }
+
+    /** Snap on release only, so slow dragging cannot get stuck to a guide. */
+    public void snapToGuides() {
+        if (lastBounds() == null) return;
+        var win = net.minecraft.client.Minecraft.getInstance().getWindow();
+        int dx = 0, dy = 0;
+        int center = (bx1 + bx2) / 2;
+        if (Math.abs(center - win.getGuiScaledWidth() / 2) <= 4) dx = win.getGuiScaledWidth() / 2 - center;
+        else if (Math.abs(bx1 - 4) <= 4) dx = 4 - bx1;
+        else if (Math.abs(bx2 - (win.getGuiScaledWidth() - 4)) <= 4) dx = win.getGuiScaledWidth() - 4 - bx2;
+        if (Math.abs(by1 - 4) <= 4) dy = 4 - by1;
+        else if (Math.abs(by2 - (win.getGuiScaledHeight() - 4)) <= 4) dy = win.getGuiScaledHeight() - 4 - by2;
+        if (dx != 0 || dy != 0) moveBy(dx, dy);
     }
 
     public void resetPosition() {
