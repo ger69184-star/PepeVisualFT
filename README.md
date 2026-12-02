@@ -36,9 +36,13 @@ HitAnimations, Crosshair, Fullbright, Zoom (плавный, колесо мыш�
 **HUD:** **Pepe (лягушонок в шапке меню)**, **LowHealth**, Interface, Watermark, **Biome**, ModuleList, Info, ArmorHUD, PotionHUD,
 ItemCounter, Cooldowns, **AirBar**, **PingAlert**, **PingGraph**, **DayPhase**, Keystrokes, **Server Info**, **Saturation**, **Durability Warning**, **Notifications**,
 **InventoryHUD**, **SessionStats** (время, блоки, убийства, смерти, путь), **ComboHUD** (комбо и дальность), **VoidWarning** (предупреждение о вакууме).
-**NoRender**, **Utility** (**Waypoints**, **CoordCopy** (копирование координат в буфер обмена), **Death Info**, **LogoutSpots**, **TotemPops**, **ChatTimestamps**, **ChatESP** - подсветка важных сообщений в чате), **Optimization** (отдельные кнопки, см. ниже).
+**NoRender**, **Utility** (**Waypoints**, **CoordCopy** (копирование координат в буфер обмена), **Death Info**, **LogoutSpots**, **TotemPops**, **ChatTimestamps**, **ChatESP** - подсветка важных сообщений в чате), **Optimization** (отдельные кнопки).
 **Menu:** настройки меню (язык, масштаб, тема) и Interface (цвет, шрифт, скругление).
 
+### Интерфейс
+- Гладкий шрифт **Inter** (поддерживает русский) - в меню и HUD. Вернуть пиксельный: Interface -> «Шрифт» -> Minecraft.
+- Скруглённые плашки и мягкие тени (Interface -> «Скругление углов», «Мягкие тени»), анимации в меню.
+- Лягушонок Pepe в меню один - по центру шапки; HUD-лягушонок прячется, пока меню открыто.
 
 ## Если игра не запускается / не компилируется
 Сборка проверяется GitHub Actions на каждом коммите. Рискованные места (API 1.21.11): `KeyMapping.Category.MISC`, `VanillaHudElements.*`, `MouseButtonEvent/KeyEvent`,
