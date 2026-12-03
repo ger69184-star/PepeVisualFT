@@ -13,7 +13,7 @@
   - `setting/` - Bool/Num/Mode/Color настройки.
   - `gui/ClickGuiScreen.java` - меню (Right Shift), `gui/HudEditorScreen.java` - редактор HUD.
   - `util/` - `Draw` (2D), `R3D` (3D), `Projection`, `Lang` (перевод), `Cps`, `PlayerUtil` (пинги).
-  - `mixin/` - 15 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
+  - `mixin/` - 16 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
 - Разделы меню: Visual, HUD, NoRender, Movement, Utility, Optimization, Menu.
 
 ## Сборка и проверка
@@ -69,3 +69,5 @@
 - NoRender не должен вызывать setRainLevel/setThunderLevel: осадки скрываются WeatherEffectRendererMixin, состояние погоды/освещения остаётся ванильным.
 - Игровой JAR копируется prepareDistribution в build/distribution; CI проверяет его tools/verify_jar.py. Исходный ZIP удалён, не возвращать. Не коммитить собранные JAR.
 - Для прямого скачивания без ZIP Actions: Build → Run workflow → publish_release; публикация отдельным prerelease с SHA коммита (не заменять чужие релизы).
+
+- Аккаунты: mapped MinecraftAccountAccessor вместо reflection по содержимому future; заменять user и profileFuture даже при незавершённом запросе профиля. Только вне мира.

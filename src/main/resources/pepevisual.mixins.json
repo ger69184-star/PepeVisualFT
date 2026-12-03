@@ -18,7 +18,8 @@
     "ClientPacketListenerMixin",
     "ChatComponentMixin",
     "LocalPlayerMixin",
-    "WeatherEffectRendererMixin"
+    "WeatherEffectRendererMixin",
+    "MinecraftAccountAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

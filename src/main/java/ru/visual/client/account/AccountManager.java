@@ -4,16 +4,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import ru.visual.client.VisualClient;
+import ru.visual.client.mixin.MinecraftAccountAccessor;
 
 import java.io.Reader;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -82,75 +79,20 @@ public final class AccountManager {
         if (mc.level != null || mc.getConnection() != null) return false; // Never replace identity in a live session.
         UUID uuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
         try {
-            User user = createUser(name, uuid);
-            boolean done = false;
-            for (Field f : Minecraft.class.getDeclaredFields()) {
-                if (Modifier.isStatic(f.getModifiers())) continue;
-                if (f.getType() == User.class) {
-                    f.setAccessible(true);
-                    f.set(mc, user);
-                    done = true;
-                } else if (f.getType() == GameProfile.class) {
-                    f.setAccessible(true);
-                    f.set(mc, new GameProfile(uuid, name));
-                } else if (f.getType() == CompletableFuture.class && isProfileFuture(f, mc)) {
-                    // Minecraft.getGameProfile() берёт ник/скин из profileFuture (профиль с серверов Mojang).
-                    // Без сброса игра продолжала бы показывать и отправлять старый профиль.
-                    f.setAccessible(true);
-                    f.set(mc, CompletableFuture.completedFuture(null));
-                }
-            }
-            if (done) {
-                current = name;
-                save();
-            }
-            return done;
+            load();
+            // Cast before modifying anything: missing accessor leaves the current identity untouched.
+            MinecraftAccountAccessor access = (MinecraftAccountAccessor) (Object) mc;
+            User user = new User(name, uuid, "0", Optional.empty(), Optional.empty());
+            access.pepevisual$setUser(user);
+            // Replace even an unfinished future. A previous online lookup cannot restore the old profile later.
+            access.pepevisual$setProfileFuture(CompletableFuture.completedFuture(null));
+            current = name;
+            save();
+            return true;
         } catch (Throwable t) {
             VisualClient.LOGGER.error("Не удалось сменить аккаунт", t);
             return false;
         }
-    }
-
-    /** profileFuture в релизной игре называется иначе (intermediary), поэтому смотрим на содержимое. */
-    private static boolean isProfileFuture(Field f, Minecraft mc) {
-        try {
-            f.setAccessible(true);
-            Object v = f.get(mc);
-            if (!(v instanceof CompletableFuture<?> cf) || !cf.isDone()) return false;
-            Object r = cf.getNow(null);
-            // com.mojang.authlib.yggdrasil.ProfileResult - класс authlib, его имя не обфусцируется
-            return r != null && r.getClass().getName().endsWith("ProfileResult");
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    /** Конструктор User меняется между версиями, поэтому подбираем аргументы по типам. */
-    private static User createUser(String name, UUID uuid) throws Exception {
-        for (Constructor<?> c : User.class.getDeclaredConstructors()) {
-            Class<?>[] types = c.getParameterTypes();
-            Object[] args = new Object[types.length];
-            int strings = 0;
-            boolean ok = true;
-            for (int i = 0; i < types.length; i++) {
-                Class<?> t = types[i];
-                if (t == String.class) args[i] = (strings++ == 0) ? name : "0";
-                else if (t == UUID.class) args[i] = uuid;
-                else if (t == Optional.class) args[i] = Optional.empty();
-                else if (t.isEnum()) {
-                    Object pick = t.getEnumConstants()[0];
-                    for (Object e : t.getEnumConstants()) if (e.toString().equalsIgnoreCase("legacy")) pick = e;
-                    args[i] = pick;
-                } else {
-                    ok = false;
-                    break;
-                }
-            }
-            if (!ok) continue;
-            c.setAccessible(true);
-            return (User) c.newInstance(args);
-        }
-        throw new IllegalStateException("Не найден подходящий конструктор net.minecraft.client.User");
     }
 
     private static void load() {
