@@ -50,7 +50,7 @@ public class DurabilityWarning extends HudModule implements Config.DefaultOn {
             if (pct > threshold.get()) continue;
             String key = SLOTS[i].getName() + ":" + st.getItem();
             now.add(key);
-            lines.add(NAMES[i] + ": " + st.getHoverName().getString() + " - " + left + " (" + (int) Math.ceil(pct) + "%)");
+            lines.add(Lang.t(NAMES[i]) + ": " + st.getHoverName().getString() + " - " + left + " (" + (int) Math.ceil(pct) + "%)");
             if (!warned.contains(key) && sound.get()) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 0.6f));
             }

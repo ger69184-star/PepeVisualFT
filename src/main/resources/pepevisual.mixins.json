@@ -17,7 +17,8 @@
     "ClientLevelDataMixin",
     "ClientPacketListenerMixin",
     "ChatComponentMixin",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "WeatherEffectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

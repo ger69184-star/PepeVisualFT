@@ -93,10 +93,12 @@ public final class Config {
                             else if (s instanceof ColorSetting c) {
                                 JsonObject co = so.getAsJsonObject(s.name);
                                 // hsvToRgb бросает исключение при оттенке вне 0..1 - модуль падал бы каждый кадр
-                                c.hue = unit(co.get("hue").getAsFloat(), c.hue);
-                                c.sat = unit(co.get("sat").getAsFloat(), c.sat);
-                                c.bri = unit(co.get("bri").getAsFloat(), c.bri);
-                                c.rainbow = co.has("rainbow") && co.get("rainbow").getAsBoolean();
+                                c.hue = colorUnit(co, "hue", c.hue);
+                                c.sat = colorUnit(co, "sat", c.sat);
+                                c.bri = colorUnit(co, "bri", c.bri);
+                                if (co.has("rainbow") && co.get("rainbow").isJsonPrimitive()
+                                        && co.getAsJsonPrimitive("rainbow").isBoolean())
+                                    c.rainbow = co.get("rainbow").getAsBoolean();
                             }
                         } catch (Exception ignored) {}
                     }
@@ -121,6 +123,11 @@ public final class Config {
         } catch (java.nio.file.AtomicMoveNotSupportedException e) {
             Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    private static float colorUnit(JsonObject color, String key, float fallback) {
+        try { return unit(color.get(key).getAsFloat(), fallback); }
+        catch (RuntimeException e) { return fallback; }
     }
 
     /** Значение 0..1 из конфига; NaN/бесконечность - оставить прежнее. */

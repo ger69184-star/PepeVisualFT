@@ -24,7 +24,7 @@ public class NoRender extends Module implements Config.DefaultOn {
     public final BoolSetting hurtCam = add(new BoolSetting("Тряска при уроне", "Убирает наклон и тряску камеры при получении урона.", true));
     public final BoolSetting totem = add(new BoolSetting("Анимация тотема", "Убирает анимацию тотема бессмертия на весь экран.", false));
     public final BoolSetting particles = add(new BoolSetting("Частицы", "Полностью отключает частицы (дым, искры, зелья).", false));
-    public final BoolSetting weather = add(new BoolSetting("Дождь и гроза", "Убирает дождь, снег и грозу на экране (серверная погода остаётся).", false));
+    public final BoolSetting weather = add(new BoolSetting("Дождь и гроза", "Скрывает дождь, снег и их локальные частицы/звук. Погода и освещение мира не меняются.", false));
 
     // Элементы HUD
     public final BoolSetting overlays = add(new BoolSetting("Оверлеи (тыква, портал, виньетка)", "Убирает тыкву на голове, эффект портала, виньетку, рыхлый снег и подзорную трубу.", true));
@@ -39,14 +39,6 @@ public class NoRender extends Module implements Config.DefaultOn {
 
     public NoRender() {
         super("NoRender", "Убирает с экрана всё лишнее: огонь, воду, тряску, частицы, боссбары, скорборд, титры и прочее.", Category.NORENDER);
-    }
-
-    @Override
-    public void onTick(Minecraft mc) {
-        if (weather.get() && mc.level != null) {
-            mc.level.setRainLevel(0f);
-            mc.level.setThunderLevel(0f);
-        }
     }
 
     /** Удобная проверка для миксинов. */

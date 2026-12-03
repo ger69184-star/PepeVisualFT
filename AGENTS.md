@@ -13,7 +13,7 @@
   - `setting/` - Bool/Num/Mode/Color настройки.
   - `gui/ClickGuiScreen.java` - меню (Right Shift), `gui/HudEditorScreen.java` - редактор HUD.
   - `util/` - `Draw` (2D), `R3D` (3D), `Projection`, `Lang` (перевод), `Cps`, `PlayerUtil` (пинги).
-  - `mixin/` - 14 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
+  - `mixin/` - 15 клиентских миксинов (`src/main/resources/pepevisual.mixins.json`).
 - Разделы меню: Visual, HUD, NoRender, Movement, Utility, Optimization, Menu.
 
 ## Сборка и проверка
@@ -65,3 +65,7 @@
 - При изменениях функций актуализировать README/FEATURES/TESTING. Компиляция не заменяет проверку игры.
 
 - HitParticles — только фиксированный контакт своего удара, до 0,25 с, максимум 48 искр. Не хранить Entity/UUID цели, не следовать за ней и не продлевать эффект без новой атаки. Это не подтверждение урона или разрешение администрации сервера.
+
+- NoRender не должен вызывать setRainLevel/setThunderLevel: осадки скрываются WeatherEffectRendererMixin, состояние погоды/освещения остаётся ванильным.
+- Игровой JAR копируется prepareDistribution в build/distribution; CI проверяет его tools/verify_jar.py. Исходный ZIP удалён, не возвращать. Не коммитить собранные JAR.
+- Для прямого скачивания без ZIP Actions: Build → Run workflow → publish_release; публикация отдельным prerelease с SHA коммита (не заменять чужие релизы).

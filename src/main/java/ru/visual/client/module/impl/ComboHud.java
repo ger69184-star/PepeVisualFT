@@ -56,21 +56,18 @@ public class ComboHud extends HudModule {
     public void onHud(GuiGraphics g, DeltaTracker delta, Minecraft mc) {
         if (mc.options.hideGui) return;
         long age = System.currentTimeMillis() - lastHit;
-        if (mc.screen instanceof ru.visual.client.gui.HudEditorScreen && (age > 3000 || lastHit == 0)) {
-            // пример в редакторе HUD, чтобы элемент можно было перетащить
-            count = 4;
-            lastReach = 2.87;
-            lastHit = System.currentTimeMillis() - 500;
-            age = 500;
-        }
-        if (age > 3000 || lastHit == 0) return;
+        boolean preview = mc.screen instanceof ru.visual.client.gui.HudEditorScreen && (age > 3000 || lastHit == 0);
+        int displayCount = preview ? 4 : count;
+        double displayReach = preview ? 2.87 : lastReach;
+        if (preview) age = 500;
+        if (!preview && (age > 3000 || lastHit == 0)) return;
         float alpha = age < 2200 ? 1f : 1f - (age - 2200) / 800f;
         StringBuilder sb = new StringBuilder();
-        boolean showCombo = combo.get() && count >= minCombo.asInt();
-        if (showCombo) sb.append(count).append(Lang.of(" комбо", " combo"));
+        boolean showCombo = combo.get() && displayCount >= minCombo.asInt();
+        if (showCombo) sb.append(displayCount).append(Lang.of(" комбо", " combo"));
         if (reach.get()) {
             if (sb.length() > 0) sb.append("  ");
-            sb.append(String.format(Locale.ROOT, "%.2f", lastReach)).append(Lang.of(" бл", " bl"));
+            sb.append(String.format(Locale.ROOT, "%.2f", displayReach)).append(Lang.of(" бл", " bl"));
         }
         if (sb.length() == 0) return;
         String s = sb.toString();
@@ -80,7 +77,7 @@ public class ComboHud extends HudModule {
         float pop = age < 150 ? 1f + 0.25f * (1f - age / 150f) : 1f;
         float k = size.asFloat() * pop;
         int a = Math.max(8, (int) (255 * alpha));
-        int col = count >= 5 && showCombo ? Draw.withAlpha(Draw.accent(), a) : Draw.withAlpha(0xFFFFFF, a);
+        int col = displayCount >= 5 && showCombo ? Draw.withAlpha(Draw.accent(), a) : Draw.withAlpha(0xFFFFFF, a);
         int tw = Draw.width(s);
         Draw.scaled(g, k, cx, cy + 4, () -> {
             int x = Math.round(cx - tw / 2f), y = Math.round(cy);
@@ -90,6 +87,9 @@ public class ComboHud extends HudModule {
         int hw = Math.round((tw / 2f + 5) * size.asFloat());
         bounds(Math.round(cx) - hw, Math.round(cy) - 3, Math.round(cx) + hw, Math.round(cy + 11 * size.asFloat()));
     }
+    @Override
+    protected void onDisable() { count = lastHurt = 0; lastHit = 0; lastReach = 0; }
+
     @Override
     public void onWorldChange(Minecraft mc) { count = lastHurt = 0; lastHit = 0; lastReach = 0; }
 }

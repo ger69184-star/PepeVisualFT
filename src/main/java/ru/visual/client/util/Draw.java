@@ -129,7 +129,8 @@ public final class Draw {
         s = Lang.t(s);
         if (width(s) <= maxWidth) return s;
         if (width("…") > maxWidth) return "";
-        while (s.length() > 1 && width(s + "…") > maxWidth) s = s.substring(0, s.length() - 1);
+        while (!s.isEmpty() && width(s + "…") > maxWidth)
+            s = s.substring(0, s.offsetByCodePoints(s.length(), -1));
         return s + "…";
     }
 

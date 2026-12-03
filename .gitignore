@@ -27,3 +27,10 @@ image-search/
 
 # Local inspection and test tools
 .cache/
+
+# Source upload archive has been unpacked; do not add it back.
+/PepeVisual*.zip
+
+# Python check caches
+__pycache__/
+*.pyc

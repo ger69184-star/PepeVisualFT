@@ -25,6 +25,7 @@ public class InfoHud extends HudModule implements Config.DefaultOn {
     private final BoolSetting cps = add(new BoolSetting("CPS", "Сколько раз в секунду ты нажимаешь левую | правую кнопку мыши.", false));
 
     private double lastX, lastZ, bps;
+    private boolean positioned;
 
     public InfoHud() {
         super("Info", "Информация в левом верхнем углу: координаты, направление, скорость, пинг и CPS.");
@@ -33,6 +34,11 @@ public class InfoHud extends HudModule implements Config.DefaultOn {
     @Override
     public void onTick(Minecraft mc) {
         if (mc.player == null) return;
+        if (!positioned) {
+            lastX = mc.player.getX();
+            lastZ = mc.player.getZ();
+            positioned = true;
+        }
         double dx = mc.player.getX() - lastX, dz = mc.player.getZ() - lastZ;
         double cur = Math.sqrt(dx * dx + dz * dz) * 20.0;
         if (cur > 100) cur = 0; // телепортация / первый тик
@@ -47,7 +53,7 @@ public class InfoHud extends HudModule implements Config.DefaultOn {
         List<String> lines = new ArrayList<>();
         double x = mc.player.getX(), y = mc.player.getY(), z = mc.player.getZ();
         if (coords.get()) lines.add(String.format(Locale.ROOT, "XYZ: %.1f %.1f %.1f", x, y, z));
-        if (nether.get()) {
+        if (nether.get() && (mc.level.dimension().equals(Level.OVERWORLD) || mc.level.dimension().equals(Level.NETHER))) {
             boolean inNether = mc.level.dimension() == Level.NETHER;
             double k = inNether ? 8.0 : 1.0 / 8.0;
             lines.add(String.format(Locale.ROOT, "%s: %.1f %.1f", inNether ? Lang.t("Верхний мир") : Lang.t("Незер"), x * k, z * k));
@@ -90,5 +96,7 @@ public class InfoHud extends HudModule implements Config.DefaultOn {
         };
     }
     @Override
-    public void onWorldChange(Minecraft mc) { lastX = lastZ = bps = 0; }
+    public void onWorldChange(Minecraft mc) { lastX = lastZ = bps = 0; positioned = false; }
+
+    @Override protected void onDisable() { lastX = lastZ = bps = 0; positioned = false; }
 }

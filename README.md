@@ -4,17 +4,27 @@
 
 **[Все функции и настройки — FEATURES.md](FEATURES.md)** · **[Проверка в игре — TESTING.md](TESTING.md)**
 
-## Установка и сборка
+## Где взять JAR
 
-1. Установи JDK 21.
-2. Выполни `./gradlew build` (Windows: `gradlew.bat build`).
-3. Готовый мод: `build/libs/PepeVisual-1.1.0.jar`. Файл `*-sources.jar` для игры не нужен.
-4. Помести мод в `mods/` с Fabric Loader **0.18.4+** и Fabric API для **1.21.11**.
-5. В GitHub Actions готовый JAR доступен в артефакте **PepeVisual** успешной сборки.
+**«Code → Download ZIP» скачивает исходники, а не готовый мод. JAR в репозитории не хранится.** Архив загрузки исходников PepeVisual удалён — проект уже распакован.
 
-При `bundle_optimization=true` в мод включены Sodium, Lithium, FerriteCore, ImmediatelyFast, EntityCulling, MoreCulling и Dynamic FPS. Не устанавливай вторые копии этих же модов без проверки совместимости. Для сборки без них: `./gradlew build -Pbundle_optimization=false`.
+### Готовый мод с GitHub
 
-`./gradlew check` запускает проверки логики раскладки HUD, лимитов работы и настроек. Для разработки: `./gradlew runClient`.
+- **Прямой JAR:** открой [Releases](https://github.com/ger69184-star/PepeVisualFT/releases), выбери нужную тестовую сборку и скачай `PepeVisual-1.1.0.jar` из **Assets**. Не выбирай автоматически созданный GitHub пункт `Source code`.
+- **Через Actions:** [Build](https://github.com/ger69184-star/PepeVisualFT/actions/workflows/build.yml) → успешный запуск для нужного коммита → внизу **Artifacts → PepeVisual**. GitHub скачает ZIP: его нужно распаковать. Внутри только игровой JAR и контрольная сумма `.sha256`. Для загрузки артефакта может потребоваться вход в GitHub; он хранится 30 дней.
+- Для публикации новой прямой загрузки: **Build → Run workflow**, выбери ветку с нужным кодом и включи **publish_release**. После проверки появится prerelease с SHA коммита. Автоматического «последнего стабильного» релиза нет.
+
+### Собрать у себя
+
+1. Установи **JDK 21**, добавь Java в PATH (`java -version` должна показывать 21).
+2. Windows: запусти **`build.bat`** — он не закрывает ошибку сразу и открывает папку результата. Linux/macOS: **`./build.sh`**.
+3. Либо вручную: `./gradlew clean build` (Windows: `gradlew.bat clean build`). Интернет нужен для скачивания зависимостей.
+4. Готовый игровой файл — **`build/distribution/PepeVisual-1.1.0.jar`**. В `build/libs` также есть `*-sources.jar`: его устанавливать нельзя. При неуспешной сборке новый JAR не создаётся — смотри первую ошибку, а не только последнюю строку.
+5. Помести игровой JAR в `mods/` с Fabric Loader **0.18.4+** и Fabric API для **Minecraft 1.21.11**. Сам мод не запускается двойным щелчком и не устанавливается как Forge-мод.
+
+При `bundle_optimization=true` в мод включены Sodium, Lithium, FerriteCore, ImmediatelyFast, EntityCulling, MoreCulling и Dynamic FPS. Не устанавливай вторые копии этих же модов без проверки совместимости. Для сборки без них: `./gradlew clean build -Pbundle_optimization=false`.
+
+Сборка проверяется отдельно от запуска игры: `./gradlew check` запускает проверки логики раскладки HUD, лимитов работы, CPS и настроек. CI дополнительно проверяет структуру игрового JAR, встроенные зависимости и SHA-256. Для разработки: `./gradlew runClient`.
 
 ## Управление
 

@@ -859,6 +859,7 @@ public class ClickGuiScreen extends Screen {
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (dragging != null) {
             dragging.apply(localX(event.x()));
+            ModuleManager.markDirty();
             return true;
         }
         return super.mouseDragged(event, dx, dy);
@@ -873,6 +874,7 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (sy == 0) return super.mouseScrolled(mx, my, sx, sy);
         if (this.minecraft.hasControlDown()) {
             changeScale(sy > 0 ? 0.05 : -0.05);
             return true;
@@ -908,7 +910,7 @@ public class ClickGuiScreen extends Screen {
             return true;
         }
         if (k == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
-            search = search.substring(0, search.length() - 1);
+            search = search.substring(0, search.offsetByCodePoints(search.length(), -1));
             return true;
         }
         if (k == GLFW.GLFW_KEY_ESCAPE && !search.isEmpty()) {

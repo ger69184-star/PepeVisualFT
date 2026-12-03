@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'fabric-loom' version '1.14.10'
     id 'maven-publish'
 }
 
@@ -77,3 +77,17 @@ tasks.register('regressionCheck', JavaExec) {
 tasks.named('check') { dependsOn 'regressionCheck' }
 // RegressionChecks has a main method, not JUnit methods; regressionCheck above is the test runner.
 tasks.named('test') { failOnNoDiscoveredTests = false }
+
+// Installable remapped mod only. Keep sources/dev artifacts out of the download directory.
+tasks.register('prepareDistribution', Sync) {
+    dependsOn tasks.named('remapJar')
+    from(tasks.named('remapJar').flatMap { it.archiveFile })
+    into(layout.buildDirectory.dir('distribution'))
+}
+tasks.named('build') {
+    dependsOn tasks.named('prepareDistribution')
+    doLast {
+        logger.lifecycle("Installable mod JAR: {}", tasks.named('remapJar').get().archiveFile.get().asFile)
+        logger.lifecycle("Clean download directory: {}", layout.buildDirectory.dir('distribution').get().asFile)
+    }
+}

@@ -2,6 +2,7 @@ package ru.visual.client;
 
 import ru.visual.client.util.HudLayout;
 import ru.visual.client.util.WorkBudget;
+import ru.visual.client.util.Cps;
 import ru.visual.client.setting.NumSetting;
 import ru.visual.client.setting.ModeSetting;
 
@@ -56,6 +57,16 @@ public final class RegressionChecks {
         ModeSetting mode = new ModeSetting("test", "test", "a", "a", "b");
         mode.set("bad"); require(mode.is("a"), "Unknown config mode must preserve default");
         mode.cycle(-1); require(mode.is("b"), "Reverse cycling wraps");
+        Cps.reset();
+        require(Cps.left() == 0 && Cps.right() == 0, "New world has no old clicks");
+        Cps.click(0); Cps.click(1);
+        require(Cps.left() == 1 && Cps.right() == 1, "Count both mouse buttons independently");
+        Cps.click(2);
+        require(Cps.left() == 1 && Cps.right() == 1, "Ignore unrelated mouse buttons");
+        for (int i = 0; i < 2000; i++) { Cps.click(0); Cps.click(1); }
+        require(Cps.left() <= 1024 && Cps.right() <= 1024, "Click queues have a hard capacity");
+        Cps.reset();
+        require(Cps.left() == 0 && Cps.right() == 0, "Reset drops all click history");
         System.out.println("Regression checks passed: " + checks);
     }
 }

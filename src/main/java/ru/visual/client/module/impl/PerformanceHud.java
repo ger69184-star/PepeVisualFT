@@ -52,5 +52,7 @@ public class PerformanceHud extends HudModule {
         }
     }
 
+    @Override protected void onDisable() { last = refresh = 0; size = index = 0; average = p95 = 0; }
+
     @Override public void onWorldChange(Minecraft mc) { last = refresh = 0; size = index = 0; average = p95 = 0; }
 }

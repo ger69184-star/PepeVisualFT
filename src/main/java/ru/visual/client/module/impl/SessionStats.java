@@ -41,7 +41,10 @@ public class SessionStats extends HudModule {
 
     @Override
     public void onAttack(Entity target) {
-        if (target instanceof LivingEntity) recentHits.put(target, System.currentTimeMillis());
+        if (target instanceof LivingEntity && target.isAlive()) {
+            if (recentHits.size() >= 64 && !recentHits.containsKey(target)) recentHits.clear();
+            recentHits.put(target, System.currentTimeMillis());
+        }
     }
 
     private void reset() {
@@ -89,10 +92,12 @@ public class SessionStats extends HudModule {
         List<Entity> gone = new ArrayList<>();
         for (Map.Entry<Entity, Long> e : recentHits.entrySet()) {
             Entity en = e.getKey();
-            if (en instanceof LivingEntity le && le.isDeadOrDying()) {
+            if (now - e.getValue() > 3000) {
+                gone.add(en);
+            } else if (en instanceof LivingEntity le && le.isDeadOrDying()) {
                 kills++;
                 gone.add(en);
-            } else if (now - e.getValue() > 3000 || en.isRemoved()) {
+            } else if (en.isRemoved()) {
                 gone.add(en);
             }
         }
@@ -108,7 +113,7 @@ public class SessionStats extends HudModule {
     public void onHud(GuiGraphics g, DeltaTracker delta, Minecraft mc) {
         if (mc.options.hideGui) return;
         String[][] rows = {
-                {Lang.t("Время"), time(System.currentTimeMillis() - start)},
+                {Lang.t("Время"), time(start == 0 ? 0 : System.currentTimeMillis() - start)},
                 {Lang.t("Блоков"), String.valueOf(blocks)},
                 {Lang.t("Убийств"), String.valueOf(kills)},
                 {Lang.t("Смертей"), String.valueOf(deaths)},

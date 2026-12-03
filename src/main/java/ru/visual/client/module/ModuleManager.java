@@ -202,6 +202,7 @@ public final class ModuleManager {
     /** Мир сменился (или из него вышли): все модули и общие помощники забывают старый мир. */
     private static void worldChanged(Minecraft mc) {
         ERRORS.clear();
+        ru.visual.client.util.Cps.reset();
         ru.visual.client.util.Projection.reset();
         for (Module m : MODULES) {
             try {

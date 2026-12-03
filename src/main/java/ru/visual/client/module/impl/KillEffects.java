@@ -62,10 +62,12 @@ public class KillEffects extends Module {
             List<Entity> gone = new ArrayList<>();
             for (Map.Entry<Entity, Long> e : recent.entrySet()) {
                 Entity en = e.getKey();
-                if (en instanceof LivingEntity le && le.isDeadOrDying()) {
+                if (now - e.getValue() > 3000) {
+                    gone.add(en);
+                } else if (en instanceof LivingEntity le && le.isDeadOrDying()) {
                     if (!le.isInvisible() && mc.player != null && mc.player.hasLineOfSight(le)) play(mc, le);
                     gone.add(en);
-                } else if (now - e.getValue() > 3000 || en.isRemoved()) {
+                } else if (en.isRemoved()) {
                     gone.add(en);
                 }
             }

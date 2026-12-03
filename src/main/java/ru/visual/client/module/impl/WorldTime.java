@@ -55,6 +55,9 @@ public class WorldTime extends Module {
     }
 
     @Override
+    public void onWorldChange(Minecraft mc) { cycleTime = -1; }
+
+    @Override
     public String info() {
         return mode.is("Цикл") ? Lang.t("цикл") : String.format(java.util.Locale.ROOT, "%02d:%02d", (int) hour.get().doubleValue(), (int) Math.round((hour.get() % 1) * 60));
     }

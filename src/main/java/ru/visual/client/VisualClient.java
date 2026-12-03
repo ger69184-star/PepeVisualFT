@@ -45,12 +45,12 @@ public class VisualClient implements ClientModInitializer {
             // несколько нажатий за тик - одно меню; поверх чата/инвентаря/таблички меню не открываем
             boolean openGui = false;
             while (guiKey.consumeClick()) openGui = true;
-                if (openGui && mc.screen == null) mc.setScreen(new ClickGuiScreen());
-                // Копирование координат в буфер обмена (поверх чата/инвентаря не работает)
-                while (coordKey.consumeClick()) {
-                    if (mc.screen == null) CoordCopy.copy(mc);
-                }
-                ModuleManager.tick(mc);
+            if (openGui && mc.screen == null) mc.setScreen(new ClickGuiScreen());
+            // Копирование координат в буфер обмена (поверх чата/инвентаря не работает)
+            while (coordKey.consumeClick()) {
+                if (mc.screen == null) CoordCopy.copy(mc);
+            }
+            ModuleManager.tick(mc);
         });
 
         // 3D-отрисовка модулей (круги, коробки, стрелки)
@@ -64,7 +64,7 @@ public class VisualClient implements ClientModInitializer {
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ModuleManager.shutdown());
 
-        // Наш HUD / ESP (рисуется поверх ванильного HUD)
+        // Собственный HUD поверх ванильного интерфейса
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.SUBTITLES,
                 Identifier.fromNamespaceAndPath(MOD_ID, "modules"),
