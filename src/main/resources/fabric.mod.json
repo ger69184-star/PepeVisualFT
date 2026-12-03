@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "pepevisual",
+  "version": "${version}",
+  "name": "Pepe Visual",
+  "description": "Клиентский визуальный мод: свой HUD, косметические эффекты, оффлайн-аккаунты и оптимизация. Без ESP и автоматизации PvP.",
+  "authors": [
+    "Pepe Visual"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ru.visual.client.VisualClient"
+    ]
+  },
+  "mixins": [
+    "pepevisual.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}

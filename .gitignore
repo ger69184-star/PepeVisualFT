@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Minecraft run directory
+run/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Скретч-артефакты инструментов
+image-search/
+
+# Local inspection and test tools
+.cache/
+
+# Source upload archive has been unpacked; do not add it back.
+/PepeVisual*.zip
+
+# Python check caches
+__pycache__/
+*.pyc
